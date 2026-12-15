@@ -31,3 +31,23 @@ Buka `index.html` di browser. Data yang tampil hanya simulasi.
 ## Prinsip desain
 
 Graphite/charcoal dengan aksen amber/gold. Tidak menggunakan aksen biru maupun teal.
+
+## PWA tahap awal
+
+Repository sekarang memiliki:
+- `manifest.webmanifest` untuk identitas dan mode aplikasi.
+- `sw.js` untuk cache app shell agar halaman dasar dapat dibuka kembali saat offline setelah kunjungan online pertama.
+- `icon.svg` sebagai ikon aplikasi/favikon.
+- Metadata web-app untuk pengalaman pemasangan di perangkat seluler.
+
+Catatan: cache offline ini hanya menyimpan antarmuka dasar, bukan video kamera. Dukungan ikon layar utama iOS dapat berbeda menurut versi Safari/perangkat; aset PNG khusus iOS masih dapat ditambahkan kemudian.
+
+## Publikasi melalui GitHub Pages
+
+Untuk menampilkan aplikasi sebagai situs:
+1. Buka **Settings → Pages** pada repository.
+2. Pada **Build and deployment**, pilih **Deploy from a branch**.
+3. Pilih branch `main` dan folder `/ (root)`, lalu simpan.
+4. Tunggu proses publikasi selesai; GitHub akan menampilkan URL Pages pada bagian Pages.
+
+PWA dan service worker memerlukan HTTPS atau localhost. URL GitHub Pages menggunakan HTTPS.
