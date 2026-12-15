@@ -1,0 +1,3 @@
+<!-- Merge this key into the generated iOS App/Info.plist -->
+<key>NSLocalNetworkUsageDescription</key>
+<string>Coco CCTV memerlukan akses jaringan lokal untuk menemukan kamera dan DVR ONVIF pada Wi-Fi yang sama.</string>
