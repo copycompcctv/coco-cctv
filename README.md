@@ -4,63 +4,59 @@ Aplikasi pemantauan CCTV lintas perangkat (Android, iPhone, dan PC) dengan pende
 
 ## Status saat ini
 
-**Tahap fondasi PWA + manajemen konfigurasi kamera lokal.** Aplikasi belum menampilkan live video dan belum menguji koneksi kamera fisik. Status kamera yang tersimpan ditandai **Belum terhubung** secara jujur, bukan status online palsu.
+Fondasi PWA dan manajemen konfigurasi kamera lokal. Aplikasi belum menampilkan live video dan belum diuji dengan kamera fisik. Status kamera yang tersimpan tetap ditandai **Belum terhubung** sampai jalur streaming nyata tersedia.
 
-## Fitur yang sudah tersedia
+## Fitur tersedia
 
-- UI responsif dengan tema graphite/charcoal dan amber/gold.
-- Manifest PWA, ikon aplikasi, dan service worker untuk cache antarmuka.
-- Form konfigurasi kamera: nama, host/IP, metode ONVIF atau RTSP, port, dan path stream.
-- Tombol **Scan Jaringan** untuk menemukan perangkat ONVIF melalui program pendamping lokal di PC.
-- Hasil penemuan ONVIF dapat dipilih untuk disimpan sebagai konfigurasi kamera.
-- Tambah, edit, dan hapus konfigurasi kamera.
-- Konfigurasi disimpan di penyimpanan lokal browser perangkat (localStorage).
-- Password kamera tidak diminta dan tidak disimpan pada tahap ini.
+- UI responsif graphite/charcoal dengan aksen amber/gold.
+- PWA manifest, ikon, dan service worker.
+- Form konfigurasi kamera: nama, host/IP, ONVIF atau RTSP, port, dan path.
+- Scan Jaringan melalui helper ONVIF lokal Windows.
+- Scan QR dasar pada browser yang mendukung BarcodeDetector; QR berisi alamat IP/RTSP dapat diolah.
+- Pencarian Bluetooth dasar pada browser yang mendukung Web Bluetooth; belum melakukan Wi-Fi provisioning vendor.
+- Tambah, edit, dan hapus konfigurasi lokal.
 
-**Penting:** konfigurasi localStorage hanya tersedia pada browser/perangkat yang menyimpannya. Ini belum sinkron antar HP dan PC. Jangan memasukkan URL RTSP yang memuat username/password ke perangkat bersama.
+## Menjalankan pemindai ONVIF di Windows
+
+1. Pastikan PC Windows dan kamera/DVR berada pada Wi-Fi/LAN yang sama.
+2. Pasang Python 3 jika belum ada.
+3. Unduh `coco-cctv-scanner.py` dan `Jalankan-Scanner-Windows.bat` dari repository ke folder yang sama.
+4. Klik dua kali file BAT dan biarkan jendela terminal terbuka.
+5. Buka Coco CCTV di browser **PC yang sama**, lalu tekan **Scan Jaringan**.
+6. Jika Windows Firewall bertanya, izinkan Python pada jaringan privat. Pastikan ONVIF/discovery diaktifkan pada kamera/DVR.
+
+Pemindai mengirim WS-Discovery ONVIF melalui UDP multicast port 3702. Layanan HTTP hanya bind ke `127.0.0.1`, tidak dibuka ke jaringan luar. Helper ini hanya dapat dipakai browser pada PC tempat helper dijalankan. Jika aplikasi dibuka dari HP/iPhone, alamat 127.0.0.1 menunjuk ke HP itu sendiri, bukan PC; pemindaian dari HP memerlukan bridge jaringan khusus.
+
+Perangkat yang tidak mendukung ONVIF, mematikan discovery, atau berada di VLAN/jaringan tamu terisolasi mungkin tidak muncul. Tambahkan manual menggunakan IP jika diketahui.
+
+## Catatan EZVIZ dan DVR
+
+- Kamera EZVIZ: dukungan ONVIF/RTSP berbeda menurut model dan firmware. Periksa pengaturan LAN/local service pada aplikasi atau menu perangkat, aktifkan ONVIF/RTSP jika tersedia, dan siapkan verification/encryption code perangkat bila diminta. Tidak semua model membuka ONVIF.
+- DVR/NVR: ONVIF harus diaktifkan pada menu jaringan/integrasi perangkat. Pastikan PC satu jaringan dengan DVR. Status online di aplikasi cloud tidak otomatis berarti DVR dapat ditemukan dari LAN.
+- QR vendor yang hanya berisi serial/UID/cloud pairing belum dapat digunakan sebagai alamat IP. Pairing Bluetooth khusus vendor memerlukan protokol resmi dan model yang tepat.
+
+## Keamanan
+
+- Helper tidak meminta atau menyimpan username/password kamera.
+- Jangan menyimpan URL RTSP yang memuat username/password di browser.
+- Jangan meneruskan port RTSP/ONVIF kamera langsung ke internet.
+- Konfigurasi localStorage hanya tersedia di browser/perangkat yang menyimpannya; belum sinkron antarperangkat.
 
 ## Belum tersedia
 
-- Live streaming dan pengujian RTSP. Pemindaian ONVIF tersedia melalui helper PC, tetapi belum diuji dengan kamera fisik.
-- Login, sinkronisasi cloud, serta pengelolaan multi-pengguna.
-- Playback, PTZ, notifikasi, dan rekaman.
-- Akses jarak jauh.
-
-## Cara menggunakan Scan Jaringan (Windows)
-
-1. Pastikan PC dan kamera berada pada jaringan Wi-Fi/LAN yang sama.
-2. Pasang Python 3 di Windows jika belum tersedia.
-3. Unduh file `coco-cctv-scanner.py` dan `Jalankan-Scanner-Windows.bat` dari repository.
-4. Klik dua kali `Jalankan-Scanner-Windows.bat`. Biarkan jendela terminal tetap terbuka.
-5. Buka Coco CCTV pada browser PC yang sama, tekan **Scan Jaringan**, lalu tambahkan perangkat yang ditemukan.
-6. Jika Windows Firewall bertanya, izinkan Python pada jaringan privat. Pastikan ONVIF di kamera aktif.
-
-Pemindai melakukan WS-Discovery ONVIF melalui UDP multicast port 3702. Helper hanya bind ke `127.0.0.1` (PC itu sendiri), tidak membuka layanan scanner ke LAN. Browser HP/iPhone tidak dapat memakai helper `127.0.0.1` di PC; untuk pemindaian dari HP diperlukan pendamping jaringan yang aman pada tahap lanjutan. Kamera non-ONVIF atau perangkat yang mematikan discovery mungkin tidak muncul dan harus ditambahkan manual.
+- Live video, RTSP authentication, dan streaming browser.
+- Playback, PTZ, notifikasi, rekaman, akun, dan sinkronisasi cloud.
+- Pemindaian langsung dari browser HP/iPhone.
+- Pairing Bluetooth Wi-Fi vendor dan QR cloud vendor.
 
 ## Arsitektur yang dituju
 
-- PWA responsif untuk Android, iPhone, dan desktop.
-- Koneksi lokal sebagai jalur dasar.
-- ONVIF untuk penemuan/perangkat yang kompatibel; RTSP untuk sumber video.
-- Browser tidak memutar RTSP secara langsung. Integrasi streaming browser kemungkinan membutuhkan bridge lokal seperti go2rtc dan protokol WebRTC/MSE.
-- Supabase Free dapat digunakan untuk akun dan metadata konfigurasi, bukan penyimpanan video.
-- Akses jarak jauh dapat menggunakan jaringan privat seperti Tailscale; tidak wajib untuk penggunaan lokal.
-- Rekaman sebaiknya disimpan di microSD kamera atau HDD/NVR lokal.
+- ONVIF untuk penemuan dan kontrol perangkat yang kompatibel.
+- RTSP untuk sumber video; browser tidak memutar RTSP secara langsung.
+- Bridge lokal seperti go2rtc dapat mengubah stream menjadi WebRTC/MSE untuk browser.
+- Supabase Free dapat menyimpan akun/metadata, bukan video.
+- Akses jauh dapat memakai jaringan privat seperti Tailscale; rekaman tetap di microSD atau HDD/NVR lokal.
 
-## Tahapan berikutnya
+## GitHub Pages
 
-1. Uji kompatibilitas kamera fisik (ONVIF/RTSP).
-2. Siapkan bridge streaming lokal dan tampilan live video.
-3. Tambahkan sinkronisasi konfigurasi dan akun bila diperlukan.
-4. Tambahkan akses jarak jauh yang aman.
-5. Playback, PTZ, snapshot, notifikasi, dan rekaman sesuai dukungan perangkat.
-
-## Publikasi GitHub Pages
-
-Buka **Settings → Pages**, pilih **Deploy from a branch**, branch `main`, folder `/(root)`, lalu simpan. Setelah deployment selesai, buka URL Pages yang ditampilkan GitHub.
-
-PWA dan service worker memerlukan HTTPS atau localhost. Cache offline hanya menyimpan antarmuka dasar, bukan video kamera.
-
-## Prinsip desain
-
-Graphite/charcoal dengan aksen amber/gold. Tidak menggunakan aksen biru maupun teal.
+Buka **Settings → Pages**, pilih **Deploy from a branch**, branch `main`, folder `/(root)`, lalu simpan. PWA memerlukan HTTPS atau localhost. Cache offline menyimpan antarmuka dasar, bukan video.
