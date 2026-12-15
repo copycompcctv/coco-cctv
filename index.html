@@ -16,14 +16,14 @@
 <div><div class="navlabel">Pengaturan</div><nav class="nav"><button data-page="Server & Jaringan">▤　Server & Jaringan</button><button data-page="Pengaturan">⚙　Pengaturan</button></nav></div>
 <div class="sidefoot"><span class="dot"></span>Mode lokal aktif<p>Koneksi kamera akan tersedia setelah perangkat kompatibel ditambahkan.</p></div></aside>
 <main class="main"><header class="top"><div><div class="crumb">COCO CCTV / <span id="crumb">Dashboard</span></div><h1 id="title">Dashboard</h1></div><div class="userbar"><span class="user">●　Mode lokal</span><button class="logout-icon" type="button" aria-label="Keluar" title="Keluar" onclick="showLogoutInfo()"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></button></div></header>
-<section id="home"><div class="sectionhead dashboard-actions"><div><h3>Ringkasan Sistem</h3><span class="muted">Status perangkat dan jaringan CCTV</span></div><div class="camera-actions"><button class="btn secondary scan-btn" onclick="scanNetwork()" id="scanBtn">⌕ Scan Jaringan</button><button class="btn primary" onclick="openModal()">＋ Tambah Manual</button></div></div>
+<section id="home"><div class="sectionhead dashboard-actions"><div><h3>Ringkasan Sistem</h3><span class="muted">Status perangkat dan jaringan CCTV</span></div><div class="camera-actions"><button class="btn secondary scan-btn" onclick="scanNetwork()" id="scanBtn">⌕ Scan Jaringan</button><button class="btn secondary scan-btn" onclick="startQrScan()">▦ Scan QR</button><button class="btn secondary scan-btn" onclick="startBluetoothPairing()">ᛒ Bluetooth</button><button class="btn primary" onclick="openModal()">＋ Tambah Manual</button></div></div>
 <div class="stats"><div class="stat"><label>Total Kamera</label><div class="num" id="total">00</div><div class="muted">Konfigurasi tersimpan</div></div><div class="stat"><label>Streaming Aktif</label><div class="num" id="online" style="color:var(--green)">00</div><div class="muted">Belum ada koneksi live</div></div><div class="stat"><label>Belum Terhubung</label><div class="num" id="offline" style="color:var(--red)">00</div><div class="muted">Menunggu server streaming</div></div><div class="stat"><label>Mode</label><div class="num" style="font-size:20px">Lokal</div><div class="muted">Server tambahan opsional</div></div></div>
 <div class="panel scan-panel" id="scanPanel" hidden><div class="panel-heading"><div><h3>Perangkat ditemukan</h3><span class="muted" id="scanMessage">Hasil pemindaian jaringan lokal</span></div><span class="chart-chip" id="scanCount">0 DITEMUKAN</span></div><div id="scanResults" class="scan-results"><div class="empty">Belum ada hasil pemindaian.</div></div></div><div class="sectionhead"><h3>Kamera Saya</h3><span class="muted">Konfigurasi perangkat</span></div><div class="grid" id="cams"><div class="empty">Belum ada kamera. Pilih Tambah Kamera untuk menyimpan konfigurasi pertama.</div></div>
 <div class="dashboard-panels"><div class="panel"><div class="panel-heading"><div><h3>Status Kamera</h3><span class="muted">Ringkasan koneksi saat ini</span></div><span class="chart-chip">STATUS</span></div><div class="chart-layout"><div class="donut" id="cameraDonut"><div><b id="donutTotal">00</b><small>Kamera</small></div></div><div class="chart-legend"><div><i class="legend-dot configured"></i><span>Belum terhubung</span><b id="legendOffline">00</b></div><div><i class="legend-dot connected"></i><span>Terhubung</span><b id="legendOnline">00</b></div><p class="muted">Grafik diperbarui berdasarkan konfigurasi tersimpan.</p></div></div></div><div class="panel"><div class="panel-heading"><div><h3>Diagram Sistem</h3><span class="muted">Alur kerja Coco CCTV</span></div></div><div class="topology"><div class="node"><span>◉</span><b>Kamera IP</b><small>ONVIF / RTSP</small></div><div class="connector"><i></i><small>Lokal</small></div><div class="node central"><span>⌘</span><b>Coco CCTV</b><small>HP · iPhone · PC</small></div><div class="connector"><i></i><small>Opsional</small></div><div class="node optional"><span>▣</span><b>Server</b><small>Akses jauh</small></div></div></div></div></section>
 <section id="other" hidden><div class="panel"><h3 id="otherTitle">Fitur</h3><div id="otherContent" class="empty">Halaman ini disiapkan untuk tahap pengembangan berikutnya.</div></div></section>
 </main></div>
 <nav class="mobile" aria-label="Navigasi utama"><button class="active" data-page="Dashboard" aria-label="Beranda" title="Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg></button><button data-page="Semua Kamera" aria-label="Kamera" title="Kamera"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="m8 6 1.5-2h5L16 6"/><circle cx="12" cy="12.5" r="3.2"/></svg></button><button data-page="Playback" aria-label="Playback" title="Playback"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg></button><button data-page="Pengaturan" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.9-1.8 1.8-1.9-1.1-.1-.1a7.8 7.8 0 0 1-1.7.7l-.5 2.2h-2.6l-.5-2.2a7.8 7.8 0 0 1-1.7-.7l-.1.1-1.9 1.1-1.8-1.8 1.1-1.9.1-.1a7.8 7.8 0 0 1-.7-1.7L4.2 12.8v-2.6l2.2-.5a7.8 7.8 0 0 1 .7-1.7L7 7.9 5.9 6l1.8-1.8 1.9 1.1.1.1a7.8 7.8 0 0 1 1.7-.7l.5-2.2h2.6l.5 2.2a7.8 7.8 0 0 1 1.7.7l.1-.1 1.9-1.1L20.5 6l-1.1 1.9-.1.1a7.8 7.8 0 0 1 .7 1.7l2.2.5v2.6l-2.2.5a7.8 7.8 0 0 1-.6 1.7z"/></svg></button></nav>
-<div class="modalbg" id="modal"><div class="modal"><h2 id="modalTitle">Tambah Kamera</h2><p>Data koneksi disimpan di browser perangkat ini. Password kamera tidak disimpan.</p>
+<div class="modalbg" id="qrModal"><div class="modal"><h2>Scan QR Kamera</h2><p>Arahkan kamera HP ke QR pada bodi atau label kamera. QR perangkat cloud tertentu mungkin tidak kompatibel dengan Coco CCTV.</p><video id="qrVideo" playsinline muted style="width:100%;max-height:260px;background:#090909;border-radius:12px;object-fit:cover"></video><div class="scan-note" id="qrStatus">Menyiapkan pemindai QR…</div><div class="actions"><button class="btn secondary" onclick="stopQrScan()">Tutup</button></div></div></div><div class="modalbg" id="modal"><div class="modal"><h2 id="modalTitle">Tambah Kamera</h2><p>Data koneksi disimpan di browser perangkat ini. Password kamera tidak disimpan.</p>
 <div class="field"><label>Nama Kamera</label><input id="camName" maxlength="50" placeholder="Contoh: Kamera Garasi"></div>
 <div class="field"><label>Alamat IP / Host</label><input id="camHost" maxlength="120" placeholder="Contoh: 192.168.1.100 atau host lokal"></div>
 <div class="field"><label>Metode koneksi</label><select id="camProtocol"><option value="onvif">ONVIF (penemuan perangkat)</option><option value="rtsp">RTSP (alamat stream)</option></select></div>
@@ -67,6 +67,43 @@ function navigate(name){
  if(name==="Semua Kamera")document.getElementById("home").hidden=false;
 }
 pages.forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+let qrStream=null,qrLoop=null;
+async function startQrScan(){
+ const modal=document.getElementById("qrModal"),video=document.getElementById("qrVideo"),status=document.getElementById("qrStatus");
+ modal.classList.add("show");
+ if(!("BarcodeDetector" in window)){status.textContent="Pemindai QR bawaan browser ini belum tersedia. Gunakan aplikasi kamera HP untuk membaca QR, lalu pilih Tambah Manual. Dukungan pemindai QR akan ditingkatkan pada versi berikutnya.";return}
+ try{
+  const detector=new BarcodeDetector({formats:["qr_code"]});
+  qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+  video.srcObject=qrStream;await video.play();status.textContent="Arahkan QR kamera ke dalam bingkai.";
+  const tick=async()=>{if(!qrStream)return;try{const codes=await detector.detect(video);if(codes.length){const raw=codes[0].rawValue||"";stopQrScan();handleCameraQr(raw);return}}catch{}qrLoop=requestAnimationFrame(tick)};
+  tick();
+ }catch(error){status.textContent="Tidak dapat membuka kamera. Izinkan akses kamera pada browser, atau gunakan Tambah Manual."}
+}
+function stopQrScan(){if(qrLoop)cancelAnimationFrame(qrLoop);qrLoop=null;if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null}document.getElementById("qrVideo").srcObject=null;document.getElementById("qrModal").classList.remove("show")}
+function handleCameraQr(raw){
+ let parsed=null;try{parsed=new URL(raw)}catch{}
+ if(parsed&&["rtsp:","http:","https:"].includes(parsed.protocol)){
+  document.getElementById("camName").value="Kamera hasil QR";
+  document.getElementById("camHost").value=parsed.hostname;
+  document.getElementById("camProtocol").value=parsed.protocol==="rtsp:"?"rtsp":"onvif";
+  document.getElementById("camPort").value=parsed.port||(parsed.protocol==="rtsp:"?"554":"80");
+  document.getElementById("camPath").value=parsed.pathname||"";
+  document.getElementById("modalTitle").textContent="Periksa Data QR";
+  document.getElementById("modal").classList.add("show");
+  alert("Alamat jaringan ditemukan dari QR. Periksa kembali data sebelum menyimpan.");
+ }else{
+  alert("QR berhasil dibaca, tetapi isinya bukan alamat kamera IP/RTSP yang dapat langsung digunakan. ID QR vendor seperti V380 memerlukan integrasi protokol/cloud resmi. Kode tidak disimpan.");
+ }
+}
+async function startBluetoothPairing(){
+ if(!window.isSecureContext){alert("Bluetooth hanya dapat digunakan pada halaman HTTPS atau localhost.");return}
+ if(!navigator.bluetooth){alert("Bluetooth Web tidak didukung browser ini. Safari iPhone tidak menyediakan Web Bluetooth. Gunakan aplikasi native/Android yang kompatibel atau tambah kamera lewat QR/LAN.");return}
+ try{
+  const device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[]});
+  alert("Perangkat Bluetooth terdeteksi: "+(device.name||"Tanpa nama")+". Pairing Wi-Fi kamera belum bisa diselesaikan secara universal: setiap merek memakai protokol provisioning berbeda. Coco CCTV belum mengirim konfigurasi Wi-Fi vendor.");
+ }catch(error){if(error.name!=="NotFoundError")alert("Bluetooth tidak dapat dipindai: "+(error.message||error))}
+}
 async function scanNetwork(){
  const btn=document.getElementById("scanBtn"),panel=document.getElementById("scanPanel"),message=document.getElementById("scanMessage"),results=document.getElementById("scanResults"),count=document.getElementById("scanCount");
  panel.hidden=false;btn.disabled=true;btn.textContent="⌕ Memindai…";message.textContent="Mengirim pencarian ONVIF ke jaringan lokal…";results.innerHTML='<div class="empty">Sedang mencari kamera ONVIF. Proses dapat memerlukan beberapa detik.</div>';count.textContent="MEMINDAI";
