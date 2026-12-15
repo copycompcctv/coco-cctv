@@ -49,7 +49,7 @@ jobs:
               if item not in s:
                   manifest_start = s.find("<manifest")
                   pos = s.find(">", manifest_start) + 1
-                  s = s[:pos] + "\\n" + item + s[pos:]
+                  s = s[:pos] + chr(10) + item + s[pos:]
           p.write_text(s)
           PY
       - name: Sync Capacitor
