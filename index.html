@@ -31,8 +31,9 @@
 <div class="field"><label>Path stream (opsional, untuk RTSP)</label><input id="camPath" maxlength="180" placeholder="/Streaming/Channels/101"></div>
 <div class="actions"><button class="btn secondary" onclick="closeModal()">Batal</button><button class="btn primary" onclick="saveCamera()">Simpan Konfigurasi</button></div></div></div>
 <script type="module">
-import { registerPlugin } from "@capacitor/core";
+import { registerPlugin, Capacitor } from "@capacitor/core";
 window.CocoDiscovery = registerPlugin("CocoDiscovery");
+window.CocoIsNative = Capacitor.isNativePlatform();
 </script>
 <script>
 const STORAGE_KEY="coco-cctv-cameras-v1";
@@ -132,7 +133,7 @@ async function scanNetwork(){
  btn.disabled=true;btn.textContent="⌕ Memindai…";message.textContent="Memulai pemindaian jaringan lokal…";results.textContent="Memindai perangkat ONVIF…";count.textContent="MEMINDAI";
  const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
  try{
-  if(window.CocoDiscovery && window.Capacitor?.isNativePlatform?.()){
+  if(window.CocoDiscovery && window.CocoIsNative){
    const data=await window.CocoDiscovery.discoverOnvif({timeoutMs:6000});
    if(data.status==="unsupported"){
     count.textContent="BELUM DIDUKUNG";message.textContent="Pemindaian native belum tersedia pada platform ini.";
