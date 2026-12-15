@@ -11,6 +11,8 @@ Aplikasi pemantauan CCTV lintas perangkat (Android, iPhone, dan PC) dengan pende
 - UI responsif dengan tema graphite/charcoal dan amber/gold.
 - Manifest PWA, ikon aplikasi, dan service worker untuk cache antarmuka.
 - Form konfigurasi kamera: nama, host/IP, metode ONVIF atau RTSP, port, dan path stream.
+- Tombol **Scan Jaringan** untuk menemukan perangkat ONVIF melalui program pendamping lokal di PC.
+- Hasil penemuan ONVIF dapat dipilih untuk disimpan sebagai konfigurasi kamera.
 - Tambah, edit, dan hapus konfigurasi kamera.
 - Konfigurasi disimpan di penyimpanan lokal browser perangkat (localStorage).
 - Password kamera tidak diminta dan tidak disimpan pada tahap ini.
@@ -19,10 +21,21 @@ Aplikasi pemantauan CCTV lintas perangkat (Android, iPhone, dan PC) dengan pende
 
 ## Belum tersedia
 
-- Live streaming, penemuan ONVIF otomatis, dan pengujian RTSP.
+- Live streaming dan pengujian RTSP. Pemindaian ONVIF tersedia melalui helper PC, tetapi belum diuji dengan kamera fisik.
 - Login, sinkronisasi cloud, serta pengelolaan multi-pengguna.
 - Playback, PTZ, notifikasi, dan rekaman.
 - Akses jarak jauh.
+
+## Cara menggunakan Scan Jaringan (Windows)
+
+1. Pastikan PC dan kamera berada pada jaringan Wi-Fi/LAN yang sama.
+2. Pasang Python 3 di Windows jika belum tersedia.
+3. Unduh file `coco-cctv-scanner.py` dan `Jalankan-Scanner-Windows.bat` dari repository.
+4. Klik dua kali `Jalankan-Scanner-Windows.bat`. Biarkan jendela terminal tetap terbuka.
+5. Buka Coco CCTV pada browser PC yang sama, tekan **Scan Jaringan**, lalu tambahkan perangkat yang ditemukan.
+6. Jika Windows Firewall bertanya, izinkan Python pada jaringan privat. Pastikan ONVIF di kamera aktif.
+
+Pemindai melakukan WS-Discovery ONVIF melalui UDP multicast port 3702. Helper hanya bind ke `127.0.0.1` (PC itu sendiri), tidak membuka layanan scanner ke LAN. Browser HP/iPhone tidak dapat memakai helper `127.0.0.1` di PC; untuk pemindaian dari HP diperlukan pendamping jaringan yang aman pada tahap lanjutan. Kamera non-ONVIF atau perangkat yang mematikan discovery mungkin tidak muncul dan harus ditambahkan manual.
 
 ## Arsitektur yang dituju
 
