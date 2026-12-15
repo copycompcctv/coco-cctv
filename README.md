@@ -60,3 +60,31 @@ Perangkat yang tidak mendukung ONVIF, mematikan discovery, atau berada di VLAN/j
 ## GitHub Pages
 
 Buka **Settings → Pages**, pilih **Deploy from a branch**, branch `main`, folder `/(root)`, lalu simpan. PWA memerlukan HTTPS atau localhost. Cache offline menyimpan antarmuka dasar, bukan video.
+
+
+## Fondasi aplikasi Android dan iPhone (Capacitor)
+
+Repository kini menyiapkan fondasi build native dengan Vite + Capacitor:
+
+- `package.json`: perintah build web dan sinkronisasi platform native.
+- `vite.config.js`: membangun UI yang sama ke folder `dist`.
+- `capacitor.config.ts`: identitas aplikasi Coco CCTV untuk Android/iOS.
+- `public/`: manifest, service worker, dan ikon untuk build.
+
+### Menyiapkan project native
+
+Gunakan Node.js LTS. Jalankan:
+
+```bash
+npm install
+npm run build
+npx cap add android
+npx cap add ios
+npx cap sync
+```
+
+Android memerlukan Android Studio dan Android SDK. Build iOS memerlukan macOS, Xcode, dan signing Apple. Perintah `cap add ios` dijalankan di Mac, bukan iPhone/Windows.
+
+**Status penting:** ini baru fondasi pembungkus aplikasi native, belum APK/IPA siap instal dan belum mengaktifkan pemindaian ONVIF native. Tombol scan pada versi web masih memakai batasan browser dan helper Windows yang dijelaskan di atas. Implementasi berikutnya adalah modul native Android/iOS untuk penemuan ONVIF, izin jaringan lokal, hasil scan, dan pengujian perangkat nyata. Pada iOS, pemindaian multicast memerlukan entitlement/izin Apple yang sesuai; dukungan ini tidak boleh diasumsikan otomatis tersedia.
+
+Rincian tahapan dan batasan teknis ada di [NATIVE-APP-ROADMAP.md](./NATIVE-APP-ROADMAP.md).
