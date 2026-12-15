@@ -21,7 +21,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -48,8 +47,8 @@ jobs:
           ]
           for item in permissions:
               if item not in s:
-                  s = s.replace("<manifest", "<manifest", 1)
-                  pos = s.find(">") + 1
+                  manifest_start = s.find("<manifest")
+                  pos = s.find(">", manifest_start) + 1
                   s = s[:pos] + "\\n" + item + s[pos:]
           p.write_text(s)
           PY
