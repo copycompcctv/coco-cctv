@@ -11,7 +11,7 @@ Fondasi PWA dan manajemen konfigurasi kamera lokal. Aplikasi belum menampilkan l
 - UI responsif graphite/charcoal dengan aksen amber/gold.
 - PWA manifest, ikon, dan service worker.
 - Form konfigurasi kamera: nama, host/IP, ONVIF atau RTSP, port, dan path.
-- Scan Jaringan melalui helper ONVIF lokal Windows.
+- Scan Jaringan melalui helper ONVIF lokal Windows pada versi web PC.\n- Sumber awal plugin native ONVIF Android sudah ditambahkan; belum dikompilasi atau diuji pada perangkat fisik.
 - Scan QR dasar pada browser yang mendukung BarcodeDetector; QR berisi alamat IP/RTSP dapat diolah.
 - Pencarian Bluetooth dasar pada browser yang mendukung Web Bluetooth; belum melakukan Wi-Fi provisioning vendor.
 - Tambah, edit, dan hapus konfigurasi lokal.
@@ -46,7 +46,7 @@ Perangkat yang tidak mendukung ONVIF, mematikan discovery, atau berada di VLAN/j
 
 - Live video, RTSP authentication, dan streaming browser.
 - Playback, PTZ, notifikasi, rekaman, akun, dan sinkronisasi cloud.
-- Pemindaian langsung dari browser HP/iPhone.
+- Pemindaian langsung dari browser HP/iPhone (browser web tetap dibatasi; gunakan build native setelah modul platform siap).
 - Pairing Bluetooth Wi-Fi vendor dan QR cloud vendor.
 
 ## Arsitektur yang dituju
@@ -85,6 +85,7 @@ npx cap sync
 
 Android memerlukan Android Studio dan Android SDK. Build iOS memerlukan macOS, Xcode, dan signing Apple. Perintah `cap add ios` dijalankan di Mac, bukan iPhone/Windows.
 
-**Status penting:** ini baru fondasi pembungkus aplikasi native, belum APK/IPA siap instal dan belum mengaktifkan pemindaian ONVIF native. Tombol scan pada versi web masih memakai batasan browser dan helper Windows yang dijelaskan di atas. Implementasi berikutnya adalah modul native Android/iOS untuk penemuan ONVIF, izin jaringan lokal, hasil scan, dan pengujian perangkat nyata. Pada iOS, pemindaian multicast memerlukan entitlement/izin Apple yang sesuai; dukungan ini tidak boleh diasumsikan otomatis tersedia.
+**Status penting:** ini baru fondasi pembungkus aplikasi native, belum APK/IPA siap instal dan belum mengaktifkan pemindaian ONVIF native. Tombol scan pada versi web masih memakai batasan browser dan helper Windows yang dijelaskan di atas. Sumber awal pemindai Android sudah ditambahkan pada folder `native/android/`; UI native sudah diarahkan ke plugin tersebut. Kode belum dikompilasi atau diuji dengan kamera fisik. iOS masih berupa placeholder aman dan belum melakukan pemindaian multicast. Pada iOS, pemindaian multicast memerlukan entitlement/izin Apple yang sesuai; dukungan ini tidak boleh diasumsikan otomatis tersedia.
 
 Rincian tahapan dan batasan teknis ada di [NATIVE-APP-ROADMAP.md](./NATIVE-APP-ROADMAP.md).
+\n\n## Source pemindai native\n\nLihat folder `native/` untuk sumber awal plugin ONVIF Android, placeholder iOS, permission, dan petunjuk integrasi: [native/README.md](./native/README.md). Tombol Scan Jaringan pada build Capacitor akan memanggil plugin native; versi browser tetap menggunakan helper Windows (PC) atau menampilkan keterangan bahwa pemindaian native membutuhkan aplikasi terpasang.\n
