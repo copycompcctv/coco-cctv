@@ -121,7 +121,7 @@ async function scanNetwork(){
   });
  }catch(error){
   count.textContent="BELUM TERHUBUNG";message.textContent="Program pemindai lokal belum terhubung.";
-  results.innerHTML='<div class="empty">Jalankan <b>Jalankan-Scanner-Windows.bat</b> di PC Windows yang satu jaringan dengan kamera, lalu buka Coco CCTV di browser PC tersebut dan tekan Scan Jaringan lagi.<br><br>Helper lokal: 127.0.0.1:8765</div><p class="scan-note">Helper ini berjalan pada PC yang sama dengan browser. Jika Coco CCTV dibuka dari HP, 127.0.0.1 menunjuk ke HP, bukan PC. Pemindaian HP memerlukan bridge khusus.</p>';
+  results.innerHTML='<div class="empty">Unduh <a href="https://raw.githubusercontent.com/copycompcctv/coco-cctv/main/coco-cctv-scanner.py" target="_blank" rel="noopener">coco-cctv-scanner.py</a> dan <a href="https://raw.githubusercontent.com/copycompcctv/coco-cctv/main/Jalankan-Scanner-Windows.bat" target="_blank" rel="noopener">Jalankan-Scanner-Windows.bat</a>. Simpan keduanya dalam satu folder, jalankan file BAT di PC yang satu jaringan dengan kamera, lalu buka Coco CCTV di browser PC tersebut dan tekan Scan Jaringan lagi.</div><p class="scan-note">Helper ini berjalan pada PC yang sama dengan browser. Jika Coco CCTV dibuka dari HP, 127.0.0.1 menunjuk ke HP, bukan PC. Pemindaian HP memerlukan bridge khusus.</p>';
  }finally{btn.disabled=false;btn.textContent="⌕ Scan Jaringan"}
 }
 function addDiscoveredCamera(device,index,button){
