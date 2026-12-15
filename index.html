@@ -30,6 +30,10 @@
 <div class="field"><label>Port</label><input id="camPort" type="number" min="1" max="65535" value="554"></div>
 <div class="field"><label>Path stream (opsional, untuk RTSP)</label><input id="camPath" maxlength="180" placeholder="/Streaming/Channels/101"></div>
 <div class="actions"><button class="btn secondary" onclick="closeModal()">Batal</button><button class="btn primary" onclick="saveCamera()">Simpan Konfigurasi</button></div></div></div>
+<script type="module">
+import { registerPlugin } from "@capacitor/core";
+window.CocoDiscovery = registerPlugin("CocoDiscovery");
+</script>
 <script>
 const STORAGE_KEY="coco-cctv-cameras-v1";
 let editingId=null;
@@ -104,34 +108,55 @@ async function startBluetoothPairing(){
   alert("Perangkat Bluetooth terdeteksi: "+(device.name||"Tanpa nama")+". Pairing Wi-Fi kamera belum bisa diselesaikan secara universal: setiap merek memakai protokol provisioning berbeda. Coco CCTV belum mengirim konfigurasi Wi-Fi vendor.");
  }catch(error){if(error.name!=="NotFoundError")alert("Bluetooth tidak dapat dipindai: "+(error.message||error))}
 }
+function renderScanDevices(devices,results,count,message){
+ count.textContent=devices.length+" DITEMUKAN";
+ message.textContent=devices.length?"Perangkat ONVIF ditemukan di jaringan lokal.":"Pemindaian selesai, belum ada perangkat ONVIF terdeteksi.";
+ results.replaceChildren();
+ if(!devices.length){
+  const empty=document.createElement("div");empty.className="empty";
+  empty.textContent="Tidak ada perangkat ONVIF. Pastikan kamera dan HP berada pada Wi-Fi/LAN yang sama, ONVIF aktif, dan jaringan tidak mengisolasi perangkat.";
+  results.append(empty);return;
+ }
+ devices.forEach((device,index)=>{
+  const row=document.createElement("div"),info=document.createElement("div"),name=document.createElement("b"),details=document.createElement("small"),add=document.createElement("button");
+  row.className="scan-result";name.textContent=device.name||("Kamera ONVIF "+(index+1));
+  details.textContent=(device.ip||"IP tidak diketahui")+(device.xaddr?" · "+device.xaddr:"");
+  info.append(name,details);add.className="mini";add.textContent="＋ Tambahkan";
+  add.addEventListener("click",()=>addDiscoveredCamera(device,index,add));row.append(info,add);results.append(row);
+ });
+}
 async function scanNetwork(){
  const btn=document.getElementById("scanBtn"),panel=document.getElementById("scanPanel"),message=document.getElementById("scanMessage"),results=document.getElementById("scanResults"),count=document.getElementById("scanCount");
  if(!btn||!panel||!message||!results||!count){alert("Komponen pemindaian belum siap. Muat ulang Coco CCTV.");return}
  panel.hidden=false;panel.style.display="block";panel.scrollIntoView({behavior:"smooth",block:"nearest"});
- btn.disabled=true;btn.textContent="⌕ Memindai…";message.textContent="Memeriksa layanan pemindai lokal…";results.textContent="Memeriksa koneksi pemindai…";count.textContent="MENYIAPKAN";
+ btn.disabled=true;btn.textContent="⌕ Memindai…";message.textContent="Memulai pemindaian jaringan lokal…";results.textContent="Memindai perangkat ONVIF…";count.textContent="MEMINDAI";
  const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
- if(isMobile){
-  count.textContent="BUTUH PC";
-  message.textContent="Pemindaian jaringan belum tersedia langsung dari browser HP.";
-  results.innerHTML='<div class="empty"><b>Scanner berjalan di PC, bukan di HP.</b><br><br>Untuk mencoba sekarang: jalankan Jalankan-Scanner-Windows.bat pada PC Windows yang satu Wi-Fi/LAN dengan kamera, lalu buka Coco CCTV di browser PC tersebut dan tekan Scan Jaringan di sana.<br><br>Jika ingin scan langsung dari HP, kita perlu membuat bridge jaringan yang dipasang di PC/router dan diakses HP secara aman.</div>';
-  btn.disabled=false;btn.textContent="⌕ Scan Jaringan";return;
- }
  try{
+  if(window.CocoDiscovery && window.Capacitor?.isNativePlatform?.()){
+   const data=await window.CocoDiscovery.discoverOnvif({timeoutMs:6000});
+   if(data.status==="unsupported"){
+    count.textContent="BELUM DIDUKUNG";message.textContent="Pemindaian native belum tersedia pada platform ini.";
+    results.innerHTML='<div class="empty">'+esc(data.message||"Pemindaian ONVIF belum didukung pada perangkat ini.")+'<br><br>Gunakan Tambah Manual untuk sementara. Versi iPhone memerlukan izin multicast Apple sebelum pemindaian dapat diaktifkan.</div>';return;
+   }
+   if(data.status==="permission_denied"){
+    count.textContent="IZIN DITOLAK";message.textContent="Akses jaringan lokal tidak diizinkan.";
+    results.innerHTML='<div class="empty">Izinkan Coco CCTV mengakses jaringan lokal/Wi-Fi pada pengaturan aplikasi, lalu coba lagi.</div>';return;
+   }
+   if(data.status!=="ok")throw new Error(data.message||"Pemindaian native gagal.");
+   renderScanDevices(Array.isArray(data.devices)?data.devices:[],results,count,message);return;
+  }
+  if(isMobile){
+   count.textContent="APLIKASI NATIVE";
+   message.textContent="Pemindaian langsung memerlukan aplikasi Coco CCTV native.";
+   results.innerHTML='<div class="empty"><b>HP siap menjadi perangkat pemindai pada versi aplikasi native.</b><br><br>Versi web yang dibuka dari Safari/Chrome tidak memiliki akses multicast ONVIF langsung. Untuk saat ini gunakan Tambah Manual atau pemindai Windows. APK Android dan aplikasi iPhone belum menjadi file instalasi siap pakai.</div>';
+   return;
+  }
   const response=await fetch("http://127.0.0.1:8765/api/discover",{method:"GET",cache:"no-store"});
   if(!response.ok)throw new Error("Respons pemindai "+response.status);
-  const data=await response.json(),devices=Array.isArray(data.devices)?data.devices:[];
-  count.textContent=devices.length+" DITEMUKAN";
-  message.textContent=devices.length?"Kamera ONVIF ditemukan di jaringan lokal.":"Pemindaian selesai, belum ada kamera ONVIF terdeteksi.";
-  results.replaceChildren();
-  if(!devices.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Tidak ada perangkat ONVIF. Pastikan kamera dan PC satu jaringan, ONVIF/discovery aktif, serta Windows Firewall mengizinkan Python pada jaringan privat.";results.append(empty)}
-  devices.forEach((device,index)=>{
-   const row=document.createElement("div");row.className="scan-result";const info=document.createElement("div"),name=document.createElement("b"),details=document.createElement("small"),add=document.createElement("button");
-   name.textContent=device.name||("Kamera ONVIF "+(index+1));details.textContent=(device.ip||"IP tidak diketahui")+(device.xaddr?" · "+device.xaddr:"");info.append(name,details);
-   add.className="mini";add.textContent="＋ Tambahkan";add.addEventListener("click",()=>addDiscoveredCamera(device,index,add));row.append(info,add);results.append(row);
-  });
+  const data=await response.json();renderScanDevices(Array.isArray(data.devices)?data.devices:[],results,count,message);
  }catch(error){
-  count.textContent="SCANNER OFFLINE";message.textContent="Program pemindai lokal belum terhubung.";
-  results.innerHTML='<div class="empty"><b>Program scanner belum berjalan.</b><br><br>1. Unduh <a href="https://raw.githubusercontent.com/copycompcctv/coco-cctv/main/coco-cctv-scanner.py" target="_blank" rel="noopener">coco-cctv-scanner.py</a> dan <a href="https://raw.githubusercontent.com/copycompcctv/coco-cctv/main/Jalankan-Scanner-Windows.bat" target="_blank" rel="noopener">Jalankan-Scanner-Windows.bat</a>.<br>2. Simpan keduanya dalam satu folder di PC Windows.<br>3. Jalankan file BAT dan biarkan jendela tetap terbuka.<br>4. Buka Coco CCTV di browser PC yang sama, lalu scan lagi.<br><br>Detail: '+String(error.message||error)+'</div>';
+  count.textContent="GAGAL MEMINDAI";message.textContent="Pemindai jaringan tidak dapat dijalankan.";
+  results.innerHTML='<div class="empty">'+esc(error.message||error)+'<br><br>Pastikan perangkat mendukung ONVIF dan berada pada jaringan lokal yang sama. Pada PC, jalankan helper Windows.</div>';
  }finally{btn.disabled=false;btn.textContent="⌕ Scan Jaringan"}
 }
 function addDiscoveredCamera(device,index,button){
