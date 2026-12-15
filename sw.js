@@ -1,4 +1,4 @@
-const CACHE_NAME = "coco-cctv-shell-v2";
+const CACHE_NAME = "coco-cctv-shell-v3";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
